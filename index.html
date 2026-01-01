@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinic Receptionist Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="logo-circle">
+                    <i data-lucide="activity"></i>
+                </div>
+                <h1>Somani's Clinic</h1>
+                <p>Receptionist Portal</p>
+            </div>
+            
+            <div class="login-form">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="loginUsername" placeholder="Enter username" autocomplete="username">
+                </div>
+                
+                <div class="form-group">
+                    <label>Password</label>
+                    <div class="password-input">
+                        <input type="password" id="loginPassword" placeholder="Enter password" autocomplete="current-password">
+                        <button type="button" class="password-toggle" onclick="togglePassword()">
+                            <i data-lucide="eye" id="eyeIcon"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary btn-block" onclick="handleLogin()">Login</button>
+                
+                <div class="demo-credentials">
+                    <p><strong>Demo Credentials:</strong></p>
+                    <p>Username: receptionist</p>
+                    <p>Password: demo123</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="mainDashboard" class="dashboard-container" style="display: none;">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="nav-content">
+                <div class="nav-left">
+                    <div class="logo">
+                        <i data-lucide="activity"></i>
+                        <span>Somani's Clinic</span>
+                    </div>
+                    
+                    <!-- Mobile Menu Toggle -->
+                    <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+                        <i data-lucide="menu"></i>
+                    </button>
+                </div>
+                
+                <!-- Desktop Navigation -->
+                <div class="nav-links" id="navLinks">
+                    <button class="nav-btn active" data-page="dashboard" onclick="navigateTo('dashboard')">
+                        <i data-lucide="activity"></i>
+                        <span>Dashboard</span>
+                    </button>
+                    <button class="nav-btn" data-page="appointments" onclick="navigateTo('appointments')">
+                        <i data-lucide="calendar"></i>
+                        <span>Appointments</span>
+                    </button>
+                    <button class="nav-btn" data-page="slots" onclick="navigateTo('slots')">
+                        <i data-lucide="clock"></i>
+                        <span>Slots</span>
+                    </button>
+                    <button class="nav-btn" data-page="doctors" onclick="navigateTo('doctors')">
+                        <i data-lucide="users"></i>
+                        <span>Doctors</span>
+                    </button>
+                </div>
+                
+                <div class="nav-right">
+                    <span class="welcome-text">Welcome, <span id="usernameDisplay">Receptionist</span></span>
+                    <button class="btn btn-danger" onclick="handleLogout()">
+                        <i data-lucide="log-out"></i>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Dashboard Page -->
+            <div id="dashboardPage" class="page active">
+                <h2 class="page-title">Today's Overview</h2>
+                
+                <!-- KPI Cards -->
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-content">
+                            <div class="kpi-text">
+                                <p class="kpi-label">Total Appointments</p>
+                                <p class="kpi-value" id="totalAppointments">0</p>
+                            </div>
+                            <i data-lucide="calendar" class="kpi-icon icon-indigo"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-content">
+                            <div class="kpi-text">
+                                <p class="kpi-label">Completed</p>
+                                <p class="kpi-value text-green" id="completedCount">0</p>
+                            </div>
+                            <i data-lucide="check-circle" class="kpi-icon icon-green"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-content">
+                            <div class="kpi-text">
+                                <p class="kpi-label">Cancelled</p>
+                                <p class="kpi-value text-red" id="cancelledCount">0</p>
+                            </div>
+                            <i data-lucide="x-circle" class="kpi-icon icon-red"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-content">
+                            <div class="kpi-text">
+                                <p class="kpi-label">No-Show</p>
+                                <p class="kpi-value text-orange" id="noShowCount">0</p>
+                            </div>
+                            <i data-lucide="alert-circle" class="kpi-icon icon-orange"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="chart-grid">
+                    <div class="chart-card">
+                        <h3>Appointments by Doctor</h3>
+                        <div id="doctorChart"></div>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <h3>Status Breakdown</h3>
+                        <div id="statusChart"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Appointments Page -->
+            <div id="appointmentsPage" class="page">
+                <div class="page-header">
+                    <h2 class="page-title">Appointments</h2>
+                    <div class="date-badge">
+                        Showing: <strong id="appointmentDate">Today</strong>
+                    </div>
+                </div>
+                
+                <div class="table-card">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Doctor</th>
+                                    <th>Patient</th>
+                                    <th>WhatsApp</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="appointmentsTableBody">
+                                <tr>
+                                    <td colspan="7" class="text-center">Loading appointments...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="info-box">
+                    <strong>Note:</strong> Status changes will be logged and reflected in the dashboard analytics instantly.
+                </div>
+            </div>
+
+            <!-- Slots Page -->
+            <div id="slotsPage" class="page">
+                <h2 class="page-title">Slot Management</h2>
+                
+                <div class="table-card">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Doctor</th>
+                                    <th>Date</th>
+                                    <th>Hour</th>
+                                    <th>Capacity</th>
+                                    <th>Booked</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="slotsTableBody">
+                                <tr>
+                                    <td colspan="7" class="text-center">Loading slots...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Doctors Page -->
+            <div id="doctorsPage" class="page">
+                <h2 class="page-title">Doctors Management</h2>
+                
+                <div class="doctors-grid" id="doctorsGrid">
+                    <div class="text-center">Loading doctors...</div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="js/app.js"></script>
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+    </script>
+</body>
+</html>
